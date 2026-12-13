@@ -2,3 +2,4 @@ langchain-groq
 langgraph
 langgraph-checkpoint-sqlite
 python-dotenv
+streamlit

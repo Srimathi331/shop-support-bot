@@ -11,7 +11,9 @@ PROMPT = """You maintain a support team's notes about one customer.
 Update the old notes using the new chat. Keep only facts that will help in a
 future chat: problems raised, returns or damage reports and their outcome,
 open questions, and stated preferences. Include order numbers, product names
-and dates. Record only what the customer said or a tool result confirms. Never
+and dates. Record only what the customer said or a tool result confirms. Write
+that a return or damage report was started only if a tool result says so;
+otherwise write that the customer asked about it. Never
 store passwords, card numbers, or health or other sensitive details.
 Reply with at most 8 short bullet lines and nothing else.
 If there is nothing worth keeping, reply with exactly the old notes.

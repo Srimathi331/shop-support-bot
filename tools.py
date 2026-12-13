@@ -112,7 +112,8 @@ def make_tools(customer_id: int):
         """Pass the customer to a human agent. Give a short summary of the
         problem, including any order number."""
         ticket = create_handover(customer_id, reason)
-        return f"Handover ticket {ticket} created for a human agent."
+        return (f"Handover ticket {ticket} created for a human agent. No response "
+                "time is known, so do not promise one.")
 
     return [list_my_orders, get_order_status, start_return, report_damage,
             handoff_to_human]

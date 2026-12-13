@@ -21,6 +21,7 @@ STATUSES = ["processing", "shipped", "out_for_delivery", "delivered", "cancelled
 WEIGHTS = [15, 15, 10, 55, 5]
 
 SCHEMA = """
+DROP TABLE IF EXISTS handovers;
 DROP TABLE IF EXISTS returns;
 DROP TABLE IF EXISTS damage_reports;
 DROP TABLE IF EXISTS orders;
@@ -46,6 +47,12 @@ CREATE TABLE returns (
     order_id   INTEGER NOT NULL UNIQUE REFERENCES orders(order_id),
     reason     TEXT NOT NULL,
     created_on TEXT NOT NULL
+);
+CREATE TABLE handovers (
+    ticket_id   INTEGER PRIMARY KEY,
+    customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
+    reason      TEXT NOT NULL,
+    created_on  TEXT NOT NULL
 );
 CREATE TABLE damage_reports (
     report_id   INTEGER PRIMARY KEY,

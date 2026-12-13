@@ -16,6 +16,24 @@ def query(sql, params=()):
         return con.execute(sql, params).fetchall()
 
 
+def create_handover(customer_id: int, reason: str) -> int:
+    """Open a ticket for a human agent, or add to today's ticket."""
+    today = date.today().isoformat()
+    rows = query(
+        "SELECT ticket_id FROM handovers WHERE customer_id = ? AND created_on = ?",
+        (customer_id, today),
+    )
+    if rows:
+        query("UPDATE handovers SET reason = reason || '; ' || ? "
+              "WHERE ticket_id = ?", (reason, rows[0][0]))
+    else:
+        query("INSERT INTO handovers (customer_id, reason, created_on) "
+              "VALUES (?,?,?)", (customer_id, reason, today))
+        rows = query("SELECT MAX(ticket_id) FROM handovers WHERE customer_id = ?",
+                     (customer_id,))
+    return rows[0][0]
+
+
 def make_tools(customer_id: int):
     """Tools locked to one customer, so nobody can touch another's order."""
 
@@ -89,4 +107,12 @@ def make_tools(customer_id: int):
         )
         return f"Damage report filed for order {order_id}."
 
-    return [list_my_orders, get_order_status, start_return, report_damage]
+    @tool
+    def handoff_to_human(reason: str) -> str:
+        """Pass the customer to a human agent. Give a short summary of the
+        problem, including any order number."""
+        ticket = create_handover(customer_id, reason)
+        return f"Handover ticket {ticket} created for a human agent."
+
+    return [list_my_orders, get_order_status, start_return, report_damage,
+            handoff_to_human]

@@ -1,4 +1,5 @@
 venv/
 .env
 shop.db
+memory.db
 __pycache__/

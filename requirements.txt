@@ -1,5 +1,11 @@
+# The list of Python libraries this project needs. Install all of them with: pip install -r requirements.txt
+# Connects our code to the AI model hosted on Groq.
 langchain-groq
+# Runs the flow (model -> tool -> model) and keeps short-term memory of a chat.
 langgraph
+# Gives SqliteStore, which saves the long-term customer notes in memory.db.
 langgraph-checkpoint-sqlite
+# Reads the API key from the .env file.
 python-dotenv
+# Builds the web page.
 streamlit

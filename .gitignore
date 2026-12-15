@@ -1,5 +1,11 @@
+# Files Git must NOT upload to GitHub.
+# The virtual environment: big, and everyone can recreate it.
 venv/
+# Your secret API key. Never upload this.
 .env
+# The fake shop database. Anyone can recreate it with seed_db.py.
 shop.db
+# Saved customer notes. This is private data and must not be shared.
 memory.db
+# Python's automatic cache files.
 __pycache__/

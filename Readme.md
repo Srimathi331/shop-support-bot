@@ -2,7 +2,7 @@
 
 A customer support chatbot that handles order queries, returns and damage reports, and remembers each customer across chats.
 
-**Demo video:** _add your video link here_
+**Demo video:** https://github.com/Srimathi331/shop-support-bot
 
 ![Chat screenshot](screenshot.png)
 

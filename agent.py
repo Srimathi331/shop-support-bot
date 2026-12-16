@@ -83,6 +83,21 @@ list_my_orders to find it.
 # If there is no API key, llm is None, so chat.py and app.py can show a clear message instead of crashing.
 llm = ChatGroq(model=MODEL, temperature=0) if os.getenv("GROQ_API_KEY") else None
 
+# Replies written by our code, not by the model, so the model cannot add promises of its own.
+# Each pair is: (the start of a tool's success message, the sentence the customer sees).
+# The (\d+) catches the number in the tool's message, and {} puts it into our sentence.
+FIXED_REPLIES = [
+    # A human ticket was created. The tool's message starts with "Handover ticket 1".
+    (r"Handover ticket (\d+)",
+     "I've passed this to a human agent. Your ticket number is {}."),
+    # A return was really saved. Refusals do not match this, so they stay worded by the model.
+    (r"Return started for order (\d+)",
+     "Your return for order {} has been started."),
+    # A damage report was really saved. Refusals do not match this either.
+    (r"Damage report filed for order (\d+)",
+     "Your damage report for order {} has been filed."),
+]
+
 
 # One SupportChat object = one chat with one customer.
 class SupportChat:
@@ -169,9 +184,9 @@ class SupportChat:
     # Handles one customer message and returns the bot's reply.
     def ask(self, question: str):
         """Return (reply, list of tool calls)."""
-        # calls = tool calls to show in the UI. text = the reply. ticket = a handover ticket number, if any.
+        # calls = tool calls to show in the UI. text = the reply. fixed = sentences written by our code, if any.
         # last_id = the id of the model's latest message (needed to replace it below).
-        calls, text, ticket, last_id = [], "", None, None
+        calls, text, fixed, last_id = [], "", [], None
         # If anything fails inside, the except block at the bottom hands the customer to a human.
         try:
             # Wrap the customer's text as a "human" message.
@@ -187,19 +202,20 @@ class SupportChat:
                     text, last_id = message.content, message.id
                 # Look at every message the "tools" step produced.
                 for message in update.get("tools", {}).get("messages", []):
-                    # Check if the tool's reply starts with "Handover ticket <number>".
-                    found = re.match(r"Handover ticket (\d+)", message.content)
-                    # If yes, a handover really happened...
-                    if found:
-                        # ...so keep the ticket number.
-                        ticket = found.group(1)
-            # If a handover happened in this turn...
-            if ticket:
-                # code-level rule: the model does not word the handover reply,
-                # so it cannot promise a response time
-                # Use our own fixed sentence instead of the model's wording.
-                text = (f"I've passed this to a human agent. Your ticket number "
-                        f"is {ticket}.")
+                    # Check the tool's reply against each pattern in FIXED_REPLIES.
+                    for pattern, sentence in FIXED_REPLIES:
+                        # Does the tool's reply start with this pattern?
+                        found = re.match(pattern, message.content)
+                        # If yes, that action really happened...
+                        if found:
+                            # ...so keep our own sentence, with the number filled in.
+                            fixed.append(sentence.format(found.group(1)))
+            # If a handover, return or damage report happened in this turn...
+            if fixed:
+                # code-level rule: the model does not word these replies,
+                # so it cannot promise a response time, an email or anything else
+                # Use our own fixed sentences instead of the model's wording. Several are joined with a space.
+                text = " ".join(fixed)
                 # same id = replace the model's reply in the chat history
                 # Same message id means "replace", so the chat history also shows our sentence.
                 self.graph.update_state(
